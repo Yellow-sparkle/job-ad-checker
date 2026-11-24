@@ -16,6 +16,15 @@ Job seekers lose evenings to ghost jobs (ads for roles that don't really exist) 
 
 ## How it works
 
+```mermaid
+flowchart LR
+  A[Paste ad] --> B[Redact personal data]
+  B --> C[Rules decide the verdict]
+  B --> D[AI adds quoted evidence]
+  C --> E[Verdict]
+  D --> E
+```
+
 - **The verdict is set by fixed rules, not by the AI.** Any sure sign of a scam gives Skip. A strong sign gives at least Be careful. Two weak signs give Be careful.
 - **The AI can only add warnings it can back with a quote from the ad.** If the quoted line isn't in the text, the warning is dropped, so it can't invent reasons.
 - **Some checks don't use the AI at all,** such as chat-app contact, gift cards and crypto payment, a free email address for a named company, and link shorteners. A line hidden in the ad to fool AI tools can't switch them off.
