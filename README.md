@@ -41,7 +41,7 @@ All numbers are the **worst of 3 runs**, because AI answers can change from run 
 | Real ads, batch 3 (23 ads, 21 counted, unseen) | 8 of 13 | 0 of 8 | First run, before any fix. App version app-0.3.3. 2 ads I was unsure about are not counted |
 | Real ads, batch 4 (18 ads) | 9 of 9 | 0 of 9 | Run on app-0.3.4, which has fixes made after batch 3. 4 of the 9 scams in the worst run (3 in the other two) got Be careful where I had labelled Skip (still warned, not missed) |
 | Golden set v0.15 (65 made-up ads) | 29 of 29 | 0 of 31 | All 65 verdicts accepted |
-| Golden set v0.16 (70 made-up ads) | 33 of 33 | 0 of 30 | Run on app-0.3.4 with the talent-pool rule (rules-2026-12-15); all 70 verdicts accepted. Counted by `eval/score_runs.py`, which counts every scam, so the totals are not directly comparable with the v0.15 row |
+| Golden set v0.16 (70 made-up ads) | 33 of 33 | 0 of 30 | Run on app-0.3.5 (rules-2026-12-15) after the talent-pool rule, 3 runs with the same result and 0 failed calls; all 70 verdicts accepted. One check in run 1 cost 1.23 cents, above the 1 cent target. Counted by `eval/score_runs.py`, which counts every scam, so the totals are not directly comparable with the v0.15 row |
 
 **0 false alarms on 73 normal real ads** across all four batches.
 
