@@ -5,12 +5,14 @@ Severities (PRD "Scam rule severity", as changed in DECISIONS.md):
   strong  at least "Be careful" (GHOST_TALENT_POOL, STRONG_HIDE_FROM_AI and the
           agency DBS note also give at least "Be careful")
   weak    one alone gives "No red flags found"; two or more give "Be careful"
+          (NOTE_TALENT_POOL is a weak note that replaces GHOST_TALENT_POOL only when nothing else fires,
+          the employer is named and the posting age is under 30 days or unknown; Kate, 15 Dec)
   ghost   graded posting age: a note only, never changes the verdict
 The AI can only add a sign it backs with a quote from the text; the verdict is
 always set here, in plain code.
 """
 
-RULESET_VERSION = "rules-2026-11-16d"
+RULESET_VERSION = "rules-2026-12-15"
 
 # rule_id: (severity, reason line shown, "what this means")
 RULES = {
@@ -58,6 +60,13 @@ RULES = {
     "GHOST_TALENT_POOL": ("strong", "Talent-pool wording: this is probably a ghost job, not an open vacancy.",
                           "'Talent pool' or 'future opportunities' wording usually means there's no job open "
                           "right now. Your CV may sit on file without anyone reading it."),
+    # Kate, 15 Dec (GitHub issue #2, debate/talent-pool-rule-debate.html): talent-pool wording alone, with a
+    # named employer and an age under 30 days or unknown, is a note and keeps "No red flags found".
+    # PENDING LEGAL CHECK: the wording below must not go into legal/ui-copy.json or ship before the check.
+    "NOTE_TALENT_POOL": ("weak", "Talent-pool wording: this may not be a live vacancy.",
+                         "'Talent pool' or 'future opportunities' wording can mean there's no job open right "
+                         "now. Your CV may sit on file without anyone reading it. Check the employer's own "
+                         "careers site for a live vacancy."),
     "AGENCY_DBS_FEE": ("strong", "A recruitment agency asks you to pay for a DBS check",
                        # Proposed wording, needs a legal re-check before it goes into legal/ui-copy.json
                        "An agency may charge for a DBS check only if it's optional and agreed in advance. "
