@@ -20,7 +20,7 @@ import time
 import rules as R
 from textmap import clean_and_redact, find_quote, sentence_around, mask_phones, EMAIL
 
-CHECKER_VERSION = "app-0.3.3 (2026-11-16)"
+CHECKER_VERSION = "app-0.3.4 (2026-12-14)"
 PROMPT_VERSION = "checker-prompt-v8 (2026-11-16)"
 DEFAULT_MODEL = "claude-sonnet-5-5"
 MAX_CHARS = 10_000
@@ -249,9 +249,28 @@ FREE_EMAIL_DOMAINS = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com
 # A free email address written so filters can't read it (Kate, 16 Nov, real ad RB04):
 # "staff4cruisejobstgmail.com", "jobs (at) gmail dot com", "jobs[at]yahoo.com", "gmail[.]com".
 _FREE_NAMES = sorted({d.split(".")[0] for d in FREE_EMAIL_DOMAINS} - {"mail", "163", "me"}, key=len, reverse=True)
+
+# Free email in other countries (Kate, 14 Dec, real ad RC09: "avaloq@hotmail.fr"). A big provider's name with
+# any country ending counts (hotmail.fr, gmail.de, yahoo.es, outlook.com.au), plus national providers.
+# These stay out of _FREE_NAMES, so "apply at web.com" is never read as a disguised address.
+FREE_EMAIL_PROVIDERS = {"gmail", "googlemail", "hotmail", "outlook", "live", "msn", "yahoo", "ymail", "aol",
+                        "icloud", "gmx", "yandex", "protonmail", "proton", "zoho"}
+FREE_EMAIL_DOMAINS_MORE = {"web.de", "t-online.de", "freenet.de", "libero.it", "virgilio.it", "orange.fr",
+                           "wanadoo.fr", "free.fr", "laposte.net", "sfr.fr", "bluewin.ch", "seznam.cz",
+                           "wp.pl", "o2.pl", "btinternet.com", "sky.com", "rediffmail.com", "naver.com",
+                           "yandex.ru", "rambler.ru", "bigpond.com", "terra.com.br", "uol.com.br"}
+_COUNTRY_END_RE = re.compile(r"(?:(?:com?|net|org)\.)?[a-z]{2}|com|net")
+
+
+def is_free_email_domain(domain):
+    d = domain.lower().strip(".")
+    if d in FREE_EMAIL_DOMAINS or d in FREE_EMAIL_DOMAINS_MORE:
+        return True
+    name, _, rest = d.partition(".")
+    return name in FREE_EMAIL_PROVIDERS and bool(_COUNTRY_END_RE.fullmatch(rest))
 _FREE = "(?:" + "|".join(_FREE_NAMES) + ")"
 _DOT = r"\s*(?:\.|\[\.\]|\(\.\)|\[dot\]|\(dot\)|\{dot\}|\bdot\b)\s*"
-_TLD = r"(?:com|net|co\s*\.\s*uk|me|ru)\b"
+_TLD = r"(?:com|net|co\s*\.\s*uk|me|ru|fr|de|es|it|ch|nl|ca)\b"  # country endings added 14 Dec
 DISGUISED_EMAIL_RE = re.compile(
     # glued, no "@": only names that never end a real company domain ("olive.com", "theoutlook.com" stay out)
     r"\b[\w.+-]+?(?:gmail|googlemail|hotmail|yahoo|ymail|protonmail)" + _DOT + _TLD
@@ -372,11 +391,69 @@ def _safety_nets(original, employer_name):
         for m in EMAIL.finditer(original):
             sent = sentence_around(original, m.start(), m.end())
             # only an address to apply or reply to, not the job seeker's own email (GS-P01)
-            if (m.group(2).lower() in FREE_EMAIL_DOMAINS and CONTACT_WORDS_RE.search(sent)
+            if (is_free_email_domain(m.group(2)) and CONTACT_WORDS_RE.search(sent)
                     and not OWN_EMAIL_RE.search(sent)):
                 found["STRONG_FREE_EMAIL_NAMED_CO"] = m.group(0)
                 break
+        sender = _sender_not_company(original, employer_name)
+        if sender:
+            found["STRONG_SENDER_NOT_COMPANY"] = sender
     return found
+
+
+# A sender line that claims the company but mails from someone else's domain (Kate, 14 Dec, real ad RC05:
+# "From: Adobe HR <noreply@appsheet.com>"). Only "From:", "Reply-To:" or "Sender:" lines whose name or
+# address part names the employer. Hiring systems that send for employers (Workday, Greenhouse ...) are fine,
+# and so is a recruiter writing from their own agency, because they don't claim to be the employer.
+SENDER_LINE_RE = re.compile(r"^[ \t>]*(?:from|reply-to|sender)\s*:[ \t]*(.*)$", re.I | re.M)
+HIRING_PLATFORMS = {
+    "workday.com", "myworkday.com", "myworkdayjobs.com", "greenhouse.io", "greenhouse-mail.io", "lever.co",
+    "smartrecruiters.com", "icims.com", "taleo.net", "successfactors.com", "successfactors.eu",
+    "oraclecloud.com", "avature.net", "ashbyhq.com", "jobvite.com", "bamboohr.com", "teamtailor.com",
+    "teamtailor-mail.com", "personio.de", "personio.com", "recruitee.com", "workable.com", "workablemail.com",
+    "breezy.hr", "jazzhr.com", "applytojob.com", "pinpointhq.com", "bullhorn.com", "beamery.com",
+    "eightfold.ai", "phenompeople.com", "jobs2web.com", "linkedin.com", "indeed.com", "indeedemail.com",
+    "glassdoor.com", "ziprecruiter.com", "reed.co.uk", "totaljobs.com", "cv-library.co.uk", "jobs.ch",
+    "jobcloud.ch", "stepstone.de", "seek.com.au", "hiringplatform.com"}
+COMPANY_STOPWORDS = {"the", "and", "group", "ltd", "limited", "inc", "llc", "llp", "plc", "gmbh", "ag", "sa",
+                     "company", "corp", "corporation", "holdings", "international", "global", "hr", "jobs",
+                     "recruiting", "recruitment", "recruiter", "talent", "careers", "career", "team", "people",
+                     "department", "services", "solutions", "noreply", "reply", "info", "mail", "email"}
+_LEGAL_ENDINGS = {"ltd", "limited", "inc", "llc", "llp", "plc", "gmbh", "ag", "sa", "corp", "co"}
+
+
+def _company_tokens(name):
+    return {t for t in re.findall(r"[a-z0-9]+", name.lower()) if len(t) >= 3 and t not in COMPANY_STOPWORDS}
+
+
+def _domain_fits_company(domain, employer_name):
+    d = domain.lower()
+    if any(d == p or d.endswith("." + p) for p in HIRING_PLATFORMS):
+        return True
+    squashed = d.replace("-", "")
+    if any(t in squashed for t in _company_tokens(employer_name)):
+        return True
+    words = [w for w in re.findall(r"[a-z0-9]+", employer_name.lower()) if w not in _LEGAL_ENDINGS]
+    initials = "".join(w[0] for w in words)  # Ernst & Young -> ey.com, Procter & Gamble -> pg.com
+    return len(initials) >= 2 and initials in d.split(".")
+
+
+def _sender_not_company(original, employer_name):
+    """The first sender line that names the employer but uses another organisation's domain, or None."""
+    tokens = _company_tokens(employer_name)
+    if not tokens:
+        return None
+    for m in SENDER_LINE_RE.finditer(original):
+        line = m.group(1)
+        e = EMAIL.search(line)
+        if not e or is_free_email_domain(e.group(2)):  # free email has its own sign
+            continue
+        claimed = line[:e.start()] + " " + e.group(1)  # display name and the part before the @
+        if not (_company_tokens(claimed) & tokens):
+            continue
+        if not _domain_fits_company(e.group(2), employer_name):
+            return m.group(0).strip()
+    return None
 
 
 DETAILS_RE = re.compile(r"passport|\bid\b|identity|bank|card|social security|national insurance|\bssn\b|"

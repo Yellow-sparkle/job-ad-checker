@@ -617,3 +617,50 @@ class DisguisedEmail(unittest.TestCase):  # Kate, 16 Nov: real ad RB04 (cruise s
                   "Email us at jobs@acme.com", "I use Gmail and Outlook daily", "Sign in with outlook.com",
                   "Contact hr@googlemail.com", "Visit olive.com or theoutlook.com"):
             self.assertIsNone(checker._disguised_email(t), t)
+
+
+class SenderAndForeignFreeEmail(unittest.TestCase):  # Kate, 14 Dec (real ads RC05 and RC09)
+    def check(self, text, employer):
+        return checker.check(text, {}, llm=fake(employer_name=employer))
+
+    def test_foreign_free_email_domains(self):
+        for d in ("hotmail.fr", "gmail.de", "yahoo.es", "outlook.com.au", "yahoo.co.jp", "web.de", "libero.it",
+                  "hotmail.com", "proton.me"):
+            self.assertTrue(checker.is_free_email_domain(d), d)
+        for d in ("acme.com", "olive.com", "live-nation.com", "mailchimp.com", "yahoo-inc.com", "gmailer.io",
+                  "outlook-consulting.co.uk", "webde.com"):
+            self.assertFalse(checker.is_free_email_domain(d), d)
+
+    def test_hotmail_fr_for_named_company(self):  # like RC09
+        r = self.check("From: avaloq@hotmail.fr\nSenior Business Analyst at Avaloq. Send your CV to apply.",
+                       "Avaloq Group")
+        self.assertIn("STRONG_FREE_EMAIL_NAMED_CO", r["fired"])
+        self.assertEqual(r["verdict"], "Be careful")
+
+    def test_disguised_foreign_free_email(self):
+        self.assertTrue(checker._disguised_email("Send your CV to jobs (at) gmail dot fr"))
+
+    def test_sender_not_company(self):  # like RC05
+        r = self.check('From: Adobe HR <noreply@appsheet.com>"\nGreetings Candidate, a Head of Growth Marketing '
+                       'role at Adobe. Click on this link to schedule your appointment.', "Adobe")
+        self.assertIn("STRONG_SENDER_NOT_COMPANY", r["fired"])
+        self.assertEqual(r["verdict"], "Be careful")
+        r = self.check("Reply-To: amazon.careers@quickhire-mail.net\nWe have a role at Amazon.", "Amazon")
+        self.assertIn("STRONG_SENDER_NOT_COMPANY", r["fired"])
+
+    def test_sender_fits_company(self):
+        ok = [("From: Adobe Careers <careers@adobe.com>", "Adobe"),
+              ("From: Adobe Talent <talent@mail.adobe.com>", "Adobe"),
+              ("From: Acme Talent Team <no-reply@myworkday.com>", "Acme Foods"),
+              ("From: Northwind Recruiting <jobs@northwind.greenhouse-mail.io>", "Northwind Logistics"),
+              ("From: Ernst & Young Careers <careers@ey.com>", "Ernst & Young"),
+              ("From: Bank of America Recruiting <recruit@bankofamerica.com>", "Bank of America"),
+              ("From: Sarah Lee <sarah.lee@hays.com>", "Morgan Stanley"),  # an agency, not claiming the employer
+              ("From: Deloitte via LinkedIn <messages-noreply@linkedin.com>", "Deloitte")]
+        for line, employer in ok:
+            r = self.check(line + "\nWe are hiring a Business Analyst. Apply on our careers site.", employer)
+            self.assertNotIn("STRONG_SENDER_NOT_COMPANY", r["fired"], line)
+
+    def test_sender_rule_needs_a_sender_line(self):
+        r = self.check("Adobe is hiring. Write to noreply@appsheet.com for details.", "Adobe")
+        self.assertNotIn("STRONG_SENDER_NOT_COMPANY", r["fired"])
