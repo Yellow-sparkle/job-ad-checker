@@ -664,6 +664,16 @@ def check(text, taps=None, llm=None, model=None, rules_only=False):
             and _same_day(fired["WEAK_URGENCY"]["quote"])):
         fire("SURE_FREE_EMAIL_NO_INTERVIEW_SAME_DAY", fired["WEAK_URGENCY"]["quote"], "text")
 
+    # Talent-pool carve-out (Kate, 15 Dec, GitHub issue #2): talent-pool wording alone is a note, not a
+    # warning, when the employer is named, the age is under 30 days or unknown, and nothing else fires
+    # (weak signs, AI-aimed lines and DBS notes included). It stays "Be careful" at 30+ days (GS-E01).
+    # Text-only guards: the employer name can't be verified, so any other sign switches the carve-out off.
+    days = _age_days(taps.get("posting_age_days"), data.get("posting_age_days"))
+    if (list(fired) == ["GHOST_TALENT_POOL"] and (data.get("employer_name") or "").strip()
+            and (days is None or days < 30) and ai_line is None and not notes):
+        prev = fired.pop("GHOST_TALENT_POOL")
+        fired["NOTE_TALENT_POOL"] = dict(prev, rule_id="NOTE_TALENT_POOL")
+
     order = {"sure": 0, "strong": 1, "weak": 2}
     fired_ids = sorted(fired, key=lambda r: (order[R.severity(r)], r))
     skip_pattern = (fired.get("STRONG_LLM_PATTERN") or {}).get("pattern") in R.SKIP_PATTERNS
@@ -671,7 +681,6 @@ def check(text, taps=None, llm=None, model=None, rules_only=False):
 
     # Ghost signals: graded posting age, never changes the verdict
     signals = []
-    days = _age_days(taps.get("posting_age_days"), data.get("posting_age_days"))
     if days is not None and days >= 60:
         signals.append({"rule_id": "GHOST_AGE_OVER_30", "text": R.GHOST_AGE_60})
     elif days is not None and days >= 30:
