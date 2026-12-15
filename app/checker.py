@@ -20,7 +20,7 @@ import time
 import rules as R
 from textmap import clean_and_redact, find_quote, sentence_around, mask_phones, EMAIL
 
-CHECKER_VERSION = "app-0.3.4 (2026-12-14)"
+CHECKER_VERSION = "app-0.3.5 (2026-12-15)"
 PROMPT_VERSION = "checker-prompt-v8 (2026-11-16)"
 DEFAULT_MODEL = "claude-sonnet-5-5"
 MAX_CHARS = 10_000
