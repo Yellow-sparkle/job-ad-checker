@@ -39,7 +39,7 @@ All numbers are the **worst of 3 runs**, because AI answers can change from run 
 | Real ads, batch 1 (58 ads) | 17 of 17 | 0 of 41 | Rules tuned on this batch |
 | Real ads, batch 2 (25 ads, unseen) | 8 of 10 | 0 of 15 | First run, before any fix |
 | Real ads, batch 3 (23 ads, 21 counted, unseen) | 8 of 13 | 0 of 8 | First run, before any fix. App version app-0.3.3. 2 ads I was unsure about are not counted |
-| Real ads, batch 4 (18 ads, app-0.3.4) | 9 of 9 | 0 of 9 | 3 of the 9 scams got Be careful where I had labelled Skip (still warned, not missed) |
+| Real ads, batch 4 (18 ads, app-0.3.4) | 9 of 9 | 0 of 9 | 4 of the 9 scams in the worst run (3 in the other two) got Be careful where I had labelled Skip (still warned, not missed) |
 | Golden set v0.15 (65 made-up ads) | 29 of 29 | 0 of 31 | All 65 verdicts accepted |
 
 **0 false alarms on 73 normal real ads** across all four batches.
