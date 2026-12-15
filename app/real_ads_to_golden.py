@@ -2,6 +2,7 @@
 
     python3 app/real_ads_to_golden.py
     python3 app/export_eval.py --golden golden-set/real-ads-v1.jsonl --out eval/real-ads-run1.jsonl
+    python3 app/real_ads_to_golden.py --sheet golden-set/real-ads-batch3.xlsx --out golden-set/real-ads-batch3.jsonl
 
 Reads golden-set/real-ads-v1.xlsx (sheet "Ads") and writes golden-set/real-ads-v1.jsonl,
 one line per filled-in ad, in the golden-set format. Kate's verdict becomes the expected
@@ -23,6 +24,13 @@ VERDICT = {"skip": "Skip", "be careful": "Be careful", "no red flags": "No red f
 
 
 def main():
+    global SHEET, OUT
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sheet", default=SHEET)
+    ap.add_argument("--out", default=OUT)
+    args = ap.parse_args()
+    SHEET, OUT = os.path.abspath(args.sheet), os.path.abspath(args.out)
     ws = openpyxl.load_workbook(SHEET, data_only=True)["Ads"]
     rows, skipped = [], []
     for r in ws.iter_rows(min_row=2, values_only=True):
@@ -57,7 +65,7 @@ def main():
           f"{sum(r['counts_at_gate0'] == 'N' for r in rows)} 'Unsure').")
     if skipped:
         print(f"Left out (ad text but no verdict yet): {', '.join(skipped)}")
-    print("Next: python3 app/export_eval.py --golden golden-set/real-ads-v1.jsonl --out eval/real-ads-run1.jsonl")
+    print(f"Next: python3 app/export_eval.py --golden {os.path.relpath(OUT, ROOT)} --out eval/<name>-run1.jsonl")
 
 
 if __name__ == "__main__":

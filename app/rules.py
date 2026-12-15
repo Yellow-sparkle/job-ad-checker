@@ -37,6 +37,11 @@ RULES = {
                                    "Real companies usually hire through their own email domain or careers "
                                    "site. A free email address takes a minute to set up and is hard to trace. "
                                    "Small businesses sometimes use one, so check the business exists."),
+    "STRONG_SENDER_NOT_COMPANY": ("strong", "The sender's address doesn't belong to the company it names",
+                                  "The message says it comes from a company, but it was sent from another "
+                                  "organisation's address. Real recruiters write from the company's own domain or "
+                                  "a hiring system such as Workday or Greenhouse. Find the job on the company's "
+                                  "own careers site before you click any link."),
     "STRONG_GROUP_INVITE": ("strong", "Invites you to join a group chat",
                             "Real recruiters talk to you one to one. Group chats are where task scams show "
                             "fake earnings from other members."),
@@ -115,7 +120,7 @@ VERDICT_ASK_TEXT = "No verdict (asks for text)"
 VERDICT_NOT_ENGLISH = "Out of scope (English only)"
 
 WHAT_WE_CHECKED = ("We checked for upfront fees, gift-card or crypto payments, fake checks, paid-task schemes, "
-                   "early requests for ID or bank details, free email addresses for named companies, group "
+                   "early requests for ID or bank details, free or mismatched email addresses for named companies, group "
                    "chats and chat apps, shortened links, hiring without an interview, pressure to hurry, AI-aimed lines, and "
                    "ghost-job signs. We didn't check the company itself.")
 
