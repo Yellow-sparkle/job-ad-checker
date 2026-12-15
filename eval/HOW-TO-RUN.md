@@ -42,3 +42,4 @@ Changes are marked with `*`, and checks that flipped between pass and fail are l
 - **Changing a judge prompt:** also change `PROMPT_VERSION` at the top of that judge's file. If you forget, the next run warns you.
 - **Privacy:** run files hold ids and numbers only. Opik's error reporting and usage stats are switched off.
 - **Tests:** `python -m pytest tests -q` (no API key needed).
+- **Batches of real ads:** see [HOW-TO-RUN-ops-and-hooks.md](HOW-TO-RUN-ops-and-hooks.md) for logging, scoring and hooks.
