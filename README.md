@@ -39,7 +39,7 @@ All numbers are the **worst of 3 runs**, because AI answers can change from run 
 | Real ads, batch 1 (58 ads) | 17 of 17 | 0 of 41 | Rules tuned on this batch |
 | Real ads, batch 2 (25 ads, unseen) | 8 of 10 | 0 of 15 | First run, before any fix |
 | Real ads, batch 3 (23 ads, 21 counted, unseen) | 8 of 13 | 0 of 8 | First run, before any fix. App version app-0.3.3. 2 ads I was unsure about are not counted |
-| Real ads, batch 4 (18 ads, app-0.3.4) | 9 of 9 | 0 of 9 | 4 of the 9 scams in the worst run (3 in the other two) got Be careful where I had labelled Skip (still warned, not missed) |
+| Real ads, batch 4 (18 ads) | 9 of 9 | 0 of 9 | Run on app-0.3.4, which has fixes made after batch 3. 4 of the 9 scams in the worst run (3 in the other two) got Be careful where I had labelled Skip (still warned, not missed) |
 | Golden set v0.15 (65 made-up ads) | 29 of 29 | 0 of 31 | All 65 verdicts accepted |
 
 **0 false alarms on 73 normal real ads** across all four batches.
@@ -53,7 +53,7 @@ Both now get Be careful in all 3 runs, and nothing changed on batch 1 or the gol
 
 **Honest caveats**
 
-- **Batch 3 was a bad result and I'm showing it as it was.** The app was unchanged before it ran, and it missed 5 of 13 scams, the same 5 in all 3 runs (RC05 should have been Skip, and RC09, RC10, RC11 and RC14 Be careful; all five got No red flags found). No normal ad was marked Skip. Batch 4 ran later on a newer version of the checker (app-0.3.4), so its better score is not a clean before-and-after test of the same code.
+- **Batch 3 was a bad result and I'm showing it as it was.** The app was unchanged before it ran, and it missed 5 of 13 scams, the same 5 in all 3 runs (RC05 should have been Skip, and RC09, RC10, RC11 and RC14 Be careful; all five got No red flags found). No normal ad was marked Skip. Batch 4 ran later on app-0.3.4, which added a sender-address check and a free-email fix made after seeing batch 3's RC05 and RC09, so its better score is not a clean test of the same code.
 - The rules were tuned after seeing batches 1 and 2, and batches 3 and 4 have now been seen too, so none of them is an unseen test any more. Another fresh batch is the next real check.
 - The test ads and run files aren't published. The real ads can contain other people's names and contact details, and keeping the golden set private keeps it a fair test.
 - Against free ChatGPT on the golden set (one ChatGPT run), the app got 100% of verdicts right and ChatGPT 93%. My original bar was "10 points better than ChatGPT", so that bar failed at 7 points.
