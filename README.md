@@ -27,7 +27,7 @@ flowchart LR
 
 - **The verdict is set by fixed rules, not by the AI.** Any sure sign of a scam gives Skip. A strong sign gives at least Be careful. Two weak signs give Be careful.
 - **The AI can only add warnings it can back with a quote from the ad.** If the quoted line isn't in the text, the warning is dropped, so it can't invent reasons.
-- **Some checks don't use the AI at all,** such as chat-app contact, gift cards and crypto payment, a free email address for a named company, and link shorteners. A line hidden in the ad to fool AI tools can't switch them off.
+- **Some checks don't use the AI at all,** such as chat-app contact, gift cards and crypto payment, a free email address for a named company, a sender address that doesn't match the company named, and link shorteners. A line hidden in the ad to fool AI tools can't switch them off.
 - **Nothing is saved.** No database, no log of what you paste, no cookies, no accounts. Emails, phone numbers and personal links are removed before the text is sent to the AI.
 
 ## Results
@@ -38,9 +38,11 @@ All numbers are the **worst of 3 runs**, because AI answers can change from run 
 |---|---|---|---|
 | Real ads, batch 1 (58 ads) | 17 of 17 | 0 of 41 | Rules tuned on this batch |
 | Real ads, batch 2 (25 ads, unseen) | 8 of 10 | 0 of 15 | First run, before any fix |
-| Golden set (65 made-up ads) | 29 of 29 | 0 of 31 | All 65 verdicts accepted |
+| Real ads, batch 3 (23 ads, 21 counted, unseen) | 8 of 13 | 0 of 8 | First run, before any fix. App version app-0.3.3. 2 ads I was unsure about are not counted |
+| Real ads, batch 4 (18 ads, app-0.3.4) | 9 of 9 | 0 of 9 | 3 of the 9 scams got Be careful where I had labelled Skip (still warned, not missed) |
+| Golden set v0.15 (65 made-up ads) | 29 of 29 | 0 of 31 | All 65 verdicts accepted |
 
-**0 false alarms on 56 normal real ads** across both batches.
+**0 false alarms on 73 normal real ads** across all four batches.
 
 **What went wrong, and what I changed.** Batch 2 was a fair test: the app wasn't changed before it ran. It missed 2 scams:
 
@@ -51,11 +53,14 @@ Both now get Be careful in all 3 runs, and nothing changed on batch 1 or the gol
 
 **Honest caveats**
 
-- The rules were tuned after seeing both batches, so neither is an unseen test any more. **A fresh batch 3 of real ads is still to come** and will be the real check of these fixes.
+- **Batch 3 was a bad result and I'm showing it as it was.** The app was unchanged before it ran, and it missed 5 of 13 scams, the same 5 in all 3 runs (RC05 should have been Skip, and RC09, RC10, RC11 and RC14 Be careful; all five got No red flags found). No normal ad was marked Skip. Batch 4 ran later on a newer version of the checker (app-0.3.4), so its better score is not a clean before-and-after test of the same code.
+- The rules were tuned after seeing batches 1 and 2, and batches 3 and 4 have now been seen too, so none of them is an unseen test any more. Another fresh batch is the next real check.
 - The test ads and run files aren't published. The real ads can contain other people's names and contact details, and keeping the golden set private keeps it a fair test.
 - Against free ChatGPT on the golden set (one ChatGPT run), the app got 100% of verdicts right and ChatGPT 93%. My original bar was "10 points better than ChatGPT", so that bar failed at 7 points.
 
-Full tables: [batch 1 and golden set](eval/real-ads-final-results.md), [unseen batch 2](eval/unseen-v2-results.md).
+Full tables: [batch 1 and golden set](eval/real-ads-final-results.md), [unseen batch 2](eval/unseen-v2-results.md). Batches 3 and 4 were scored with `eval/score_runs.py`; their full tables are not published yet.
+
+Speed and cost, from the 3 runs of batches 3 and 4 (123 checks): median 2.0 seconds (batch 3) and 2.5 seconds (batch 4) of AI time per check, p90 3.9 and 4.1 seconds, mean cost 0.47 and 0.51 cents per check. The slowest check took 6.1 seconds. One batch 4 check cost 1.68 cents, above my 1 cent target, so the target holds on average but not for every check.
 
 ## Run it on your computer
 
@@ -81,13 +86,13 @@ python3 -m unittest discover app/tests
 
 To rebuild the demo page (`docs/index.html`) after changing the checker: run `python3 app/save_samples.py` once with your key (it checks the three sample ads for real, about 3 cents), then `python3 app/build_demo.py` (no key, no cost).
 
-More detail: [app/README.md](app/README.md). Evaluation scripts: [eval/HOW-TO-RUN.md](eval/HOW-TO-RUN.md).
+More detail: [app/README.md](app/README.md). Evaluation scripts: [eval/HOW-TO-RUN.md](eval/HOW-TO-RUN.md). Running a batch of real ads with per-check timing and cost logging, scoring, and Claude Code hooks: [eval/HOW-TO-RUN-ops-and-hooks.md](eval/HOW-TO-RUN-ops-and-hooks.md).
 
 ## Limits
 
 - **English only.** It works on ads from any country, but only in English.
 - **Not legal advice,** and not a guarantee. "No red flags found" means no known warning signs were found, not that a job is safe. If something feels wrong, trust that.
-- Tested on 65 made-up ads and 83 real ads. A scam built in a new way can still get through.
+- Tested on 65 made-up ads and 124 real ads. A scam built in a new way can still get through.
 - It runs only on your own computer, with your own Anthropic API key.
 - The privacy page and terms in `legal/` are drafts for a possible future launch and are not in use.
 
