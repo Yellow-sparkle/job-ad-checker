@@ -62,11 +62,11 @@ RULES = {
                           "right now. Your CV may sit on file without anyone reading it."),
     # Kate, 15 Dec (GitHub issue #2, debate/talent-pool-rule-debate.html): talent-pool wording alone, with a
     # named employer and an age under 30 days or unknown, is a note and keeps "No red flags found".
-    # PENDING LEGAL CHECK: the wording below must not go into legal/ui-copy.json or ship before the check.
-    "NOTE_TALENT_POOL": ("weak", "Talent-pool wording: this may not be a live vacancy.",
-                         "'Talent pool' or 'future opportunities' wording can mean there's no job open right "
-                         "now. Your CV may sit on file without anyone reading it. Check the employer's own "
-                         "careers site for a live vacancy."),
+    # Neutral wording on purpose (no claim about whether a vacancy is live). A stronger line, such as
+    # "This may not be a live vacancy", needs a legal check before it is used here or in legal/ui-copy.json.
+    "NOTE_TALENT_POOL": ("weak", "Mentions a talent pool or future opportunities.",
+                         "The text talks about a talent pool or future opportunities, not a specific open job. "
+                         "Check the employer's own careers site for a live vacancy."),
     "AGENCY_DBS_FEE": ("strong", "A recruitment agency asks you to pay for a DBS check",
                        # Proposed wording, needs a legal re-check before it goes into legal/ui-copy.json
                        "An agency may charge for a DBS check only if it's optional and agreed in advance. "

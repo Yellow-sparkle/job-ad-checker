@@ -44,6 +44,8 @@ All numbers are the **worst of 3 runs**, because AI answers can change from run 
 
 **0 false alarms on 73 normal real ads** across all four batches.
 
+**After the talent-pool rule (15 Dec, one run of each batch, not worst of 3).** Talent-pool wording alone, with a named employer and a posting age under 30 days or unknown, now gives a note and "No red flags found". It stays "Be careful" if anything else fires or the ad is 30+ days old. On batch 1 all 62 verdicts were the same as before. On batch 2 three normal ads that had been warned (RB20, RB24, RB25) now get "No red flags found", and no scam lost its warning. RB04 and RB09 also differ from the first batch 2 runs, but that comes from the earlier fixes above, not this rule. The offline tests cover the case where a fake brand name is added to a talent-pool scam. The golden set re-run with the new fake-brand cases has not been done yet.
+
 **What went wrong, and what I changed.** Batch 2 was a fair test: the app wasn't changed before it ran. It missed 2 scams:
 
 - **RB04**, a cruise-ship job that wrote its Gmail address without the "@" so filters couldn't read it. Fix: a new check for disguised email addresses.
